@@ -19,12 +19,25 @@ Browser ──▶ Cloudflare Workers (React static build)
 | Piece | URL |
 | --- | --- |
 | Frontend (Cloudflare Worker) | <https://gharbhada-frontend.eddytiano.workers.dev> |
+| Frontend (custom domain) | `https://rent.aadityaregmi.com.np` — attached to the Worker, awaits the nameserver switch below |
 | API (Render, Singapore, free) | <https://gharbhada-api-x5ut.onrender.com/api/health> |
 | Source | <https://github.com/eddy056/gharbhada-rental-management> |
 | Database | MongoDB Atlas `gharbhada` on `cluster0.oluk30r.mongodb.net` |
 
-The Worker's `VITE_API_URL` and the API's `CLIENT_URL` already point at each
-other, and Render redeploys automatically on every push to `main`.
+The Worker's `VITE_API_URL` points at the API, and the API's `CLIENT_URL` allows
+both frontend origins (`workers.dev` and `rent.aadityaregmi.com.np`).
+
+> **Push does not auto-deploy.** The service builds from a public repo with no
+> GitHub App connection, so trigger a deploy after pushing:
+> `curl -X POST -H "Authorization: Bearer $RENDER_API_KEY" https://api.render.com/v1/services/srv-dce1ojugekts73dvk340/deploys`
+>
+> **Custom domain needs the zone on Cloudflare.** `rent.aadityaregmi.com.np` is
+> already registered as a Worker custom domain, but Cloudflare only serves it once
+> `aadityaregmi.com.np` is an active zone in the account (currently on
+> `dns31/dns32.thulo.com`, status *Pending Nameserver Update*). A CNAME at thulo
+> pointing at `*.workers.dev` does **not** work — Cloudflare has no certificate for
+> that hostname and the TLS handshake is rejected. Switch the nameservers in the
+> thulo panel to the pair shown in the Cloudflare dashboard instead.
 
 ---
 
