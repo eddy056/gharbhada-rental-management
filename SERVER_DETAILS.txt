@@ -11,7 +11,8 @@ Live URL (current, working):
 Login page:
   https://gharbhada-frontend.eddytiano.workers.dev/login
 
-Custom domain (attached to the Worker, waiting on DNS):
+Custom domain (NOT attached - zone still pending, removed on purpose so the
+frontend has no dependency on aadityaregmi.com.np; re-add when DNS is live):
   https://rent.aadityaregmi.com.np
 
 Cloudflare:
@@ -135,10 +136,13 @@ DONE    Backend live on Render, /api/health returns ok
 DONE    API login verified (admin), CORS allows both frontend origins
 DONE    Atlas database seeded, then cleared to admin-only as requested
 DONE    Repo created and pushed, cPanel keep-alive cron added by owner
-PENDING rent.aadityaregmi.com.np - waiting for .com.np nameserver
-        delegation to reach public resolvers (Cloudflare zone still "pending")
-PENDING api.rent.aadityaregmi.com.np - CNAME can only be added once the zone
-        is active; frontend rebuild follows after that
+DONE    Frontend is fully standalone on the workers.dev URL - login, dashboard
+        and API calls verified against the live deployment
+PENDING aadityaregmi.com.np - the .np registry still answers with
+        dns1/dns2.thulo.com, so thulo has not submitted the nameserver change.
+        Cloudflare zone stays "pending" until they do.
+PENDING rent. + api.rent.aadityaregmi.com.np - both need the zone active; the
+        Worker custom domain must be re-added to wrangler.jsonc at that point
 ================================================================
 
 Operational notes:
