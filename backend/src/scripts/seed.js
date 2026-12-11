@@ -24,6 +24,8 @@ import Settings from '../models/Settings.js';
 import Document from '../models/Document.js';
 import Reminder from '../models/Reminder.js';
 import Counter from '../models/Counter.js';
+import LedgerEntry from '../models/LedgerEntry.js';
+import RateSnapshot from '../models/RateSnapshot.js';
 import { nextPaymentCode, nextPropertyCode, nextRoomCode, nextTenantCode } from '../services/sequence.js';
 import {
   generateMonthlyRent,
@@ -55,6 +57,8 @@ async function clearAll() {
     Document.deleteMany({}),
     Reminder.deleteMany({}),
     Counter.deleteMany({}),
+    LedgerEntry.deleteMany({}),
+    RateSnapshot.deleteMany({}),
   ]);
 }
 
