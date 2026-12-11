@@ -3,6 +3,13 @@
   "name": "gharbhada-frontend",
   // Set this to today's date
   "compatibility_date": "2026-12-11",
+  // Keep the *.workers.dev hostname working alongside any custom domain
+  "workers_dev": true,
+  "preview_urls": true,
+  // Custom domain: requires aadityaregmi.com.np to be an active Cloudflare zone
+  "routes": [
+    { "pattern": "rent.aadityaregmi.com.np", "custom_domain": true }
+  ],
   "assets": {
     // `vite build` output
     "directory": "./dist",
