@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "gharbhada-frontend",
+  // Worker entry point: serves the SPA and runs the keep-alive cron
+  "main": "worker/index.js",
   // Set this to today's date
   "compatibility_date": "2026-12-11",
   // Keep the *.workers.dev hostname working alongside any custom domain
@@ -9,7 +11,15 @@
   "assets": {
     // `vite build` output
     "directory": "./dist",
+    "binding": "ASSETS",
     // Serve index.html for client-side routes such as /tenants
     "not_found_handling": "single-page-application"
+  },
+  // Keep-alive for the free Render API, which sleeps after ~15 minutes idle
+  "triggers": {
+    "crons": ["*/9 * * * *"]
+  },
+  "vars": {
+    "API_HEALTH_URL": "https://gharbhada-api-x5ut.onrender.com/api/health"
   }
 }
