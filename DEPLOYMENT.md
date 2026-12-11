@@ -14,6 +14,20 @@ Browser ──▶ Cloudflare Workers (React static build)
 
 ---
 
+## Live deployment
+
+| Piece | URL |
+| --- | --- |
+| Frontend (Cloudflare Worker) | <https://gharbhada-frontend.eddytiano.workers.dev> |
+| API (Render, Singapore, free) | <https://gharbhada-api-x5ut.onrender.com/api/health> |
+| Source | <https://github.com/eddy056/gharbhada-rental-management> |
+| Database | MongoDB Atlas `gharbhada` on `cluster0.oluk30r.mongodb.net` |
+
+The Worker's `VITE_API_URL` and the API's `CLIENT_URL` already point at each
+other, and Render redeploys automatically on every push to `main`.
+
+---
+
 ## 1) MongoDB Atlas — free database (M0)
 
 1. Create an account at <https://www.mongodb.com/cloud/atlas/register>.
@@ -73,7 +87,7 @@ M0 is a replica set, so the API's multi-document **transactions are fully suppor
 | `CLIENT_URL` | `https://gharbhada-frontend.eddytiano.workers.dev` (already set in `render.yaml`; comma-separate multiple origins) |
 | `NODE_ENV` | `production` |
 
-4. Deploy. Open `https://gharbhada-api.onrender.com/api/health` — you should see `{"status":"ok",...}`.
+4. Deploy. Open `https://gharbhada-api-x5ut.onrender.com/api/health` — you should see `{"status":"ok",...}`.
 
 > First boot creates the administrator (from `ADMIN_EMAIL` / `ADMIN_PASSWORD`) and default settings **only if the database is empty**. Existing data is never overwritten. Do **not** run the demo seed on production unless you truly want sample records.
 
@@ -122,7 +136,7 @@ npx wrangler login
 
 ```bash
 cd frontend
-echo "VITE_API_URL=https://gharbhada-api.onrender.com" > .env.production
+echo "VITE_API_URL=https://gharbhada-api-x5ut.onrender.com" > .env.production
 ```
 
    `.env.production` is build input only; use `.env.local` for a different local value.
@@ -160,18 +174,36 @@ Build `npm run build`, publish `frontend/dist`, redirect `/* → /index.html 200
 Create an account at <https://cron-job.org> (free).
 
 **Job A — keep the API awake** (prevents full cold starts)
-- URL: `https://gharbhada-api.onrender.com/api/health`
-- Schedule: every 10 minutes
+- URL: `https://gharbhada-api-x5ut.onrender.com/api/health`
+- Schedule: every 10 minutes (or `*/9 * * * *` from cPanel — see below)
 - Method: GET
 
 **Job B — generate monthly rent automatically**
-- URL: `https://gharbhada-api.onrender.com/api/cron/generate-monthly`
+- URL: `https://gharbhada-api-x5ut.onrender.com/api/cron/generate-monthly`
 - Method: **POST**
 - Header: `x-cron-secret: <your CRON_SECRET>`
 - Body (optional): `{"period":"2083-09"}` — omit it to use the current BS month.
 - Schedule: daily at 06:00 Asia/Kathmandu. Running daily is safe: existing bills are skipped by the unique `(tenant, period)` index, and new ones are created when the BS month flips.
 
 The endpoint never needs a login token — only the secret header.
+
+### Alternative: cPanel cron (9-minute keep-alive)
+
+No third-party account needed if you already have cPanel hosting. Open
+**cPanel → Advanced → Cron Jobs → Add New Cron Job**, choose *Once Per Minute*
+then edit the minute field to `*/9`, and paste the command:
+
+```bash
+*/9 * * * * /usr/bin/curl -s -m 45 -o /dev/null https://gharbhada-api-x5ut.onrender.com/api/health
+```
+
+If `curl` is not available on the host, use:
+
+```bash
+*/9 * * * * /usr/bin/wget -q -O /dev/null https://gharbhada-api-x5ut.onrender.com/api/health
+```
+
+Any interval under 15 minutes keeps the free Render instance from sleeping.
 
 ---
 
