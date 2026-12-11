@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "gharbhada-frontend",
+  // Set this to today's date
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    // `vite build` output
+    "directory": "./dist",
+    // Serve index.html for client-side routes such as /tenants
+    "not_found_handling": "single-page-application"
+  }
+}
