@@ -21,6 +21,10 @@ import { adToBsObject } from '../../shared/bsDateEngine.js';
 
 const app = express();
 
+// Render (and Cloudflare) sit in front of the app, so trust one proxy hop when
+// resolving the client IP for logs.
+app.set('trust proxy', 1);
+
 app.use(
   cors({
     origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map((s) => s.trim()) : true,
@@ -30,8 +34,9 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 if (process.env.NODE_ENV !== 'test') {
-  // Keep wakes and monitors from flooding the access log.
-  app.use(morgan('dev', { skip: (req) => req.path === '/api/health' }));
+  // Include the client IP so logs are readable; skip health pings to avoid noise.
+  const fmt = ':remote-addr :method :url :status :response-time ms - :res[content-length]';
+  app.use(morgan(fmt, { skip: (req) => req.path === '/api/health' }));
 }
 
 // Health pings are logged once per IP per hour with a count, so the pinger is
@@ -41,6 +46,7 @@ const HEALTH_LOG_EVERY_MS = 60 * 60 * 1000;
 const HEALTH_TRACK_MAX = 200;
 
 function logHealthPing(req) {
+  if (process.env.NODE_ENV === 'test') return;
   const forwarded = req.headers['x-forwarded-for'];
   const ip =
     (typeof forwarded === 'string' && forwarded.split(',')[0].trim()) || req.ip || 'unknown';
