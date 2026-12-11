@@ -11,3 +11,6 @@ frontend/dev-frontend.log
 .DS_Store
 coverage/
 .wrangler/
+
+# Local server notes (contains live URLs, no secrets, but kept out of git)
+SERVER_DETAILS.txt
