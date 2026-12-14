@@ -2,8 +2,8 @@ import express from 'express';
 import crypto from 'crypto';
 import Settings from '../models/Settings.js';
 import { writeAutomationLog } from '../services/logService.js';
-import { generateMonthlyRent, sweepOverdue } from '../services/rentEngine.js';
-import { currentPeriod, periodLabel, parsePeriod } from '../utils/bsHelpers.js';
+import { generateMonthlyRent, isBillablePeriod, lastCompletedPeriod, sweepOverdue } from '../services/rentEngine.js';
+import { periodLabel, parsePeriod } from '../utils/bsHelpers.js';
 
 const router = express.Router();
 
@@ -32,10 +32,14 @@ router.post(
       res.status(401);
       throw new Error('Invalid cron secret');
     }
-    const period = String(req.body?.period || req.query.period || currentPeriod());
+    const period = String(req.body?.period || req.query.period || lastCompletedPeriod());
     if (!parsePeriod(period)) {
       res.status(400);
       throw new Error('Invalid BS month, expected YYYY-MM');
+    }
+    if (!isBillablePeriod(period)) {
+      res.status(400);
+      throw new Error('Only a fully ended BS month can be billed. The current month is still running.');
     }
     const settings = await Settings.getSingleton();
     try {

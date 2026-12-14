@@ -56,7 +56,16 @@ router.put(
       }
       settings[field] = value;
     });
-    ['orgName', 'orgPhone', 'orgAddress', 'currency'].forEach((field) => {
+    [
+      'orgName',
+      'orgPhone',
+      'orgEmail',
+      'whatsappNumber',
+      'viberNumber',
+      'siteTagline',
+      'orgAddress',
+      'currency',
+    ].forEach((field) => {
       if (req.body[field] !== undefined) settings[field] = req.body[field];
     });
     if (req.body.waterEnabledByDefault !== undefined) settings.waterEnabledByDefault = Boolean(req.body.waterEnabledByDefault);

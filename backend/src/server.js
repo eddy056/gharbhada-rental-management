@@ -6,7 +6,7 @@ import connectDB from './config/db.js';
 import User from './models/User.js';
 import Settings from './models/Settings.js';
 import AutomationLog from './models/AutomationLog.js';
-import { generateMonthlyRent, sweepOverdue } from './services/rentEngine.js';
+import { generateMonthlyRent, lastCompletedPeriod, sweepOverdue } from './services/rentEngine.js';
 import { currentPeriod, todayBs } from './utils/bsHelpers.js';
 import { nextLogCode } from './services/sequence.js';
 
@@ -45,7 +45,8 @@ async function maintenanceTick({ generate = false } = {}) {
     await sweepOverdue();
     if (generate) {
       const settings = await Settings.getSingleton();
-      if (settings.autoGenerate) await generateMonthlyRent(currentPeriod(), settings);
+      // Only the last fully ended BS month is billable; the running month is skipped.
+      if (settings.autoGenerate) await generateMonthlyRent(lastCompletedPeriod(), settings);
     }
   } catch (err) {
     console.error('Maintenance tick failed:', err.message);
@@ -58,7 +59,9 @@ const start = async () => {
   await maintenanceTick({ generate: true });
   app.listen(PORT, HOST, () => {
     console.log(`Server running on http://${HOST}:${PORT}`);
-    console.log(`Bikram Sambat today: ${todayBs()} · billing month: ${currentPeriod()}`);
+    console.log(
+      `Bikram Sambat today: ${todayBs()} · running month: ${currentPeriod()} · billing month: ${lastCompletedPeriod()}`
+    );
   });
   // Overdue sweep every 6 hours; auto-billing runs on boot and every 24 hours.
   setInterval(() => maintenanceTick(), 6 * 60 * 60 * 1000).unref();

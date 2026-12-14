@@ -30,7 +30,7 @@ async function registerTenant(overrides = {}) {
       waterEnabled: true,
       waterCharge: 200,
       dueDay: 5,
-      leaseStartBs: shiftPeriod(current, -3) + '-01',
+      leaseStartBs: shiftPeriod(current, -2) + '-01',
       ...overrides,
     });
 }
@@ -42,7 +42,8 @@ beforeAll(async () => {
   await mongoose.connect(mongod.getUri());
   ({ default: app } = await import('../src/app.js'));
   const helpers = await import('../src/utils/bsHelpers.js');
-  current = helpers.currentPeriod();
+  // Bills are only issued for fully ended BS months.
+  current = helpers.shiftPeriod(helpers.currentPeriod(), -1);
   shiftPeriod = helpers.shiftPeriod;
   const Settings = (await import('../src/models/Settings.js')).default;
   await Settings.getSingleton();
@@ -124,7 +125,7 @@ describe('tenant registration preview + atomic creation', () => {
     const rooms = await request(app).get('/api/rooms').set(auth());
     expect(rooms.body.find((r) => r._id === roomId).status).toBe('occupied');
 
-    const ledger = await request(app).get(`/api/ledger?period=${shiftPeriod(current, -3)}`).set(auth());
+    const ledger = await request(app).get(`/api/ledger?period=${shiftPeriod(current, -2)}`).set(auth());
     expect(ledger.body.ledgers.length).toBe(1);
     expect(ledger.body.ledgers[0].rent).toBe(15000);
     expect(ledger.body.ledgers[0].water).toBe(200);
@@ -138,15 +139,15 @@ describe('tenant registration preview + atomic creation', () => {
 });
 
 describe('monthly generation and duplicate prevention', () => {
-  it('generates the current month once, then skips duplicates', async () => {
-    const first = await request(app).post('/api/ledger/generate').set(auth()).send({ period: current });
-    expect(first.status).toBe(200);
-    expect(first.body.generated).toBe(1);
+  it('rejects billing the running month and never duplicates ended months', async () => {
+    const running = shiftPeriod(current, 1);
+    const blocked = await request(app).post('/api/ledger/generate').set(auth()).send({ period: running });
+    expect(blocked.status).toBe(400);
 
-    const second = await request(app).post('/api/ledger/generate').set(auth()).send({ period: current });
-    expect(second.status).toBe(200);
-    expect(second.body.generated).toBe(0);
-    expect(second.body.skipped).toBeGreaterThanOrEqual(1);
+    const ended = await request(app).post('/api/ledger/generate').set(auth()).send({ period: current });
+    expect(ended.status).toBe(200);
+    expect(ended.body.generated).toBe(0);
+    expect(ended.body.skipped).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -155,7 +156,7 @@ describe('payments, auto allocation and corrections', () => {
   let oldestPeriod;
 
   it('previews oldest-first allocation', async () => {
-    oldestPeriod = shiftPeriod(current, -3);
+    oldestPeriod = shiftPeriod(current, -2);
     const preview = await request(app)
       .get(`/api/payments/preview?tenantId=${tenantId}&amount=30400&mode=auto`)
       .set(auth());
@@ -256,7 +257,7 @@ describe('2-year compounding increment through registration', () => {
 
 describe('due date clamping and dashboard aggregation', () => {
   it('clamps day 32 for every ledger due date', async () => {
-    const ledgers = await request(app).get('/api/ledger?period=' + shiftPeriod(current, -3)).set(auth());
+    const ledgers = await request(app).get('/api/ledger?period=' + shiftPeriod(current, -1)).set(auth());
     for (const ledger of ledgers.body.ledgers) {
       const [y, m, d] = ledger.dueDateBs.split('-').map(Number);
       expect(d).toBeLessThanOrEqual(getBsMonthLength(y, m));
@@ -296,6 +297,6 @@ async function registerTenantPreview() {
       waterEnabled: true,
       waterCharge: 200,
       dueDay: 5,
-      leaseStartBs: shiftPeriod(current, -3) + '-01',
+      leaseStartBs: shiftPeriod(current, -2) + '-01',
     });
 }

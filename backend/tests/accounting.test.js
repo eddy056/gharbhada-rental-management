@@ -22,7 +22,8 @@ beforeAll(async () => {
   await mongoose.connect(mongod.getUri());
   ({ default: app } = await import('../src/app.js'));
   const helpers = await import('../src/utils/bsHelpers.js');
-  current = helpers.currentPeriod();
+  // Bills are only issued for fully ended BS months.
+  current = helpers.shiftPeriod(helpers.currentPeriod(), -1);
   shiftPeriod = helpers.shiftPeriod;
   const Settings = (await import('../src/models/Settings.js')).default;
   await Settings.getSingleton();
@@ -70,10 +71,16 @@ describe('accounting slice', () => {
     expect(entries.some((e) => e.category === 'RENT' && e.entryType === 'DEBIT')).toBe(true);
   });
 
-  it('generates the current month and posts a rent entry', async () => {
-    const gen = await request(app).post('/api/ledger/generate').set(auth()).send({ period: current });
-    expect(gen.status).toBe(200);
-    expect(gen.body.generated).toBe(1);
+  it('refuses to bill the running month and keeps existing ended bills', async () => {
+    const blocked = await request(app)
+      .post('/api/ledger/generate')
+      .set(auth())
+      .send({ period: shiftPeriod(current, 1) });
+    expect(blocked.status).toBe(400);
+
+    const ended = await request(app).post('/api/ledger/generate').set(auth()).send({ period: current });
+    expect(ended.status).toBe(200);
+    expect(ended.body.generated).toBe(0);
 
     const LedgerEntry = (await import('../src/models/LedgerEntry.js')).default;
     const entries = await LedgerEntry.find({ tenant: tenantId, billingCycle: current });

@@ -41,6 +41,9 @@ const EMPTY = {
   floors: 1,
   ownerName: '',
   ownerPhone: '',
+  description: '',
+  amenities: '',
+  imageUrl: '',
   notes: '',
 };
 
@@ -98,6 +101,9 @@ export default function Properties() {
       floors: property.floors ?? 1,
       ownerName: property.ownerName || '',
       ownerPhone: property.ownerPhone || '',
+      description: property.description || '',
+      amenities: (property.amenities || []).join(', '),
+      imageUrl: property.imageUrl || '',
       notes: property.notes || '',
     });
     setModalOpen(true);
@@ -109,7 +115,14 @@ export default function Properties() {
     e.preventDefault();
     setSaving(true);
     try {
-      const payload = { ...form, floors: Number(form.floors) || 0 };
+      const payload = {
+        ...form,
+        floors: Number(form.floors) || 0,
+        amenities: String(form.amenities || '')
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean),
+      };
       if (editing) {
         await api.put(`/properties/${editing._id}`, payload);
         toast.success('Property updated', `${form.name} saved.`);
@@ -371,6 +384,33 @@ export default function Properties() {
             </Field>
             <Field label="Owner phone" htmlFor="prop-phone">
               <Input id="prop-phone" value={form.ownerPhone} onChange={set('ownerPhone')} placeholder="98XXXXXXXX" />
+            </Field>
+          </div>
+          <Field label="Public description" htmlFor="prop-description" hint="Shown on the public home page listing.">
+            <Textarea
+              id="prop-description"
+              rows={2}
+              value={form.description}
+              onChange={set('description')}
+              placeholder="Bright 2BHK with parking and 24/7 water"
+            />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Amenities" htmlFor="prop-amenities" hint="Comma separated, e.g. Parking, Water tank, Lift">
+              <Input
+                id="prop-amenities"
+                value={form.amenities}
+                onChange={set('amenities')}
+                placeholder="Parking, Water supply"
+              />
+            </Field>
+            <Field label="Cover image URL" htmlFor="prop-image">
+              <Input
+                id="prop-image"
+                value={form.imageUrl}
+                onChange={set('imageUrl')}
+                placeholder="https://…"
+              />
             </Field>
           </div>
           <Field label="Notes" htmlFor="prop-notes" hint="Parking, water tank, caretaker details — anything useful.">

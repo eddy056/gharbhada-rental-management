@@ -22,7 +22,8 @@ import api from '../../lib/api';
 import { cn } from '../../lib/format';
 
 const TITLES = {
-  '/': 'Dashboard',
+  '/dashboard': 'Dashboard',
+  '/partners': 'Partners',
   '/properties': 'Properties',
   '/rooms': 'Rooms',
   '/tenants': 'Tenants',

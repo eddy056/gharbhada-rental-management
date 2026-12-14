@@ -39,6 +39,11 @@ export function currentPeriod() {
   return periodOf(todayBs());
 }
 
+/** The last BS month that has fully ended — the newest billable month. */
+export function lastCompletedPeriod() {
+  return shiftPeriod(currentPeriod(), -1);
+}
+
 export function shiftPeriod(period, months) {
   if (!period) return period;
   const [y, m] = String(period).split('-').map(Number);

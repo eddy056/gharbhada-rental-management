@@ -35,7 +35,7 @@ import { Field, Input, Select, Textarea } from '../components/ui/Field';
 import { useToast } from '../context/ToastContext';
 import api, { getErrorMessage } from '../lib/api';
 import { cn, downloadBlob, METHOD_LABELS, npr } from '../lib/format';
-import { currentPeriod, formatBsShort, periodLabel, shiftPeriod, todayBs } from '../lib/bs';
+import { currentPeriod, formatBsShort, lastCompletedPeriod, periodLabel, shiftPeriod, todayBs } from '../lib/bs';
 
 const METHODS = [
   { value: 'cash', label: 'Cash', icon: Banknote },
@@ -46,7 +46,8 @@ const METHODS = [
 
 export default function RentLedger() {
   const [params] = useSearchParams();
-  const [period, setPeriod] = useState(currentPeriod());
+  // Bills are issued only for months that fully ended, so open on the latest billable month.
+  const [period, setPeriod] = useState(lastCompletedPeriod());
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState(params.get('status') || 'all');
@@ -107,6 +108,10 @@ export default function RentLedger() {
   }, [data, status, search]);
 
   const openGenerate = async () => {
+    if (period >= currentPeriod()) {
+      toast.error('Month still running', 'You can bill this month only after it fully ends.');
+      return;
+    }
     setGenerateOpen(true);
     setPreviewLoading(true);
     setPreview(null);
@@ -246,7 +251,12 @@ export default function RentLedger() {
             <Button variant="secondary" icon={Download} onClick={exportCsv} disabled={!filtered.length}>
               Export
             </Button>
-            <Button icon={Wand2} onClick={openGenerate}>
+            <Button
+              icon={Wand2}
+              onClick={openGenerate}
+              disabled={period >= currentPeriod()}
+              title={period >= currentPeriod() ? 'The running BS month cannot be billed yet' : undefined}
+            >
               Generate monthly rent
             </Button>
           </>
@@ -276,12 +286,16 @@ export default function RentLedger() {
             <ChevronRight size={18} />
           </button>
           {period === currentPeriod() ? (
+            <Badge tone="unpaid" dot>
+              Running month · not billable
+            </Badge>
+          ) : period === lastCompletedPeriod() ? (
             <Badge tone="brand" dot>
-              Current month
+              Latest billable month
             </Badge>
           ) : (
-            <Button variant="ghost" size="sm" icon={CalendarDays} onClick={() => setPeriod(currentPeriod())}>
-              Today
+            <Button variant="ghost" size="sm" icon={CalendarDays} onClick={() => setPeriod(lastCompletedPeriod())}>
+              Latest month
             </Button>
           )}
         </div>
@@ -343,9 +357,15 @@ export default function RentLedger() {
             }
             action={
               data?.total === 0 ? (
-                <Button icon={Wand2} onClick={openGenerate}>
-                  Generate monthly rent
-                </Button>
+                period >= currentPeriod() ? (
+                  <Badge tone="unpaid" dot>
+                    This month is still running — billing opens next month
+                  </Badge>
+                ) : (
+                  <Button icon={Wand2} onClick={openGenerate}>
+                    Generate monthly rent
+                  </Button>
+                )
               ) : (
                 <Button
                   variant="secondary"

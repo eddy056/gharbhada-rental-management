@@ -15,6 +15,16 @@ import {
 import { getBsMonthLength } from '../../../shared/bsDateEngine.js';
 import { nextLedgerCode } from './sequence.js';
 
+/** The last BS month that has fully ended. The running month is never billed. */
+export function lastCompletedPeriod() {
+  return shiftPeriod(currentPeriod(), -1);
+}
+
+/** Bills may only be issued for months before the running BS month. */
+export function isBillablePeriod(period) {
+  return Boolean(parsePeriod(period)) && String(period) < currentPeriod();
+}
+
 export function monthsBetween(fromPeriod, toPeriod) {
   const [fy, fm] = String(fromPeriod).split('-').map(Number);
   const [ty, tm] = String(toPeriod).split('-').map(Number);
@@ -266,6 +276,9 @@ export async function generateHistoricalLedgers(
 
 export async function generateMonthlyRent(period, settingsOverride = null, session = null) {
   if (!parsePeriod(period)) throw new Error('Invalid BS month, expected YYYY-MM');
+  if (!isBillablePeriod(period)) {
+    throw new Error('Only months that have fully ended can be billed. The current BS month stays unbilled until it closes.');
+  }
   const settings = settingsOverride || (await Settings.getSingleton());
   const Tenant = (await import('../models/Tenant.js')).default;
   const tenants = await Tenant.find({ status: 'active' })
@@ -303,6 +316,17 @@ export async function generateMonthlyRent(period, settingsOverride = null, sessi
 
 export async function previewMonthlyRent(period, settingsOverride = null) {
   const settings = settingsOverride || (await Settings.getSingleton());
+  if (!isBillablePeriod(period)) {
+    return {
+      period,
+      label: periodLabel(period),
+      rows: [],
+      totals: { rent: 0, water: 0, total: 0 },
+      count: 0,
+      locked: true,
+      message: 'The current BS month is still running, so no bill can be issued yet.',
+    };
+  }
   const Tenant = (await import('../models/Tenant.js')).default;
   const tenants = await Tenant.find({ status: 'active' })
     .populate('property', 'name')

@@ -12,6 +12,7 @@ import {
   ReceiptText,
   Settings,
   Sparkles,
+  HandCoins,
   TrendingUp,
   Users,
   Wallet,
@@ -27,7 +28,7 @@ export const NAV_GROUPS = [
   {
     label: 'Workspace',
     items: [
-      { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
       { to: '/properties', label: 'Properties', icon: Building2 },
       { to: '/rooms', label: 'Rooms', icon: DoorOpen },
       { to: '/tenants', label: 'Tenants', icon: Users },
@@ -40,6 +41,7 @@ export const NAV_GROUPS = [
       { to: '/payments', label: 'Payments', icon: Wallet },
       { to: '/rent-history', label: 'Rent history', icon: TrendingUp },
       { to: '/reminders', label: 'Reminder center', icon: BellRing },
+      { to: '/partners', label: 'Partners', icon: HandCoins, adminOnly: true },
     ],
   },
   {
@@ -80,7 +82,7 @@ export default function Sidebar({ open, onClose }) {
         <div className="pointer-events-none absolute inset-0 grid-lines opacity-[0.35]" />
 
         <div className="relative flex h-16 items-center justify-between px-5">
-          <NavLink to="/" className="flex items-center gap-2.5" onClick={onClose}>
+          <NavLink to="/dashboard" className="flex items-center gap-2.5" onClick={onClose}>
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 via-brand-500 to-violet-600 text-white shadow-glow">
               <House size={18} strokeWidth={2.4} />
             </span>
@@ -106,7 +108,9 @@ export default function Sidebar({ open, onClose }) {
             <div key={group.label}>
               <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600">{group.label}</p>
               <div className="space-y-0.5">
-                {group.items.map((item) => (
+                {group.items
+                  .filter((item) => !item.adminOnly || user?.role === 'admin')
+                  .map((item) => (
                   <NavLink
                     key={item.to}
                     to={item.to}
@@ -139,7 +143,7 @@ export default function Sidebar({ open, onClose }) {
                       </>
                     )}
                   </NavLink>
-                ))}
+                  ))}
               </div>
             </div>
           ))}

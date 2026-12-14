@@ -60,7 +60,7 @@ router.get(
 router.post(
   '/',
   asyncHandler(async (req, res) => {
-    const { name, address, city, type, floors, ownerName, ownerPhone, notes } = req.body;
+    const { name, address, city, type, floors, ownerName, ownerPhone, description, amenities, imageUrl, notes } = req.body;
     if (!name || !address) {
       res.status(400);
       throw new Error('Property name and address are required');
@@ -74,6 +74,9 @@ router.post(
       floors,
       ownerName,
       ownerPhone,
+      description,
+      amenities: Array.isArray(amenities) ? amenities : [],
+      imageUrl,
       notes,
       createdBy: req.user._id,
     });
@@ -96,7 +99,7 @@ router.put(
       res.status(404);
       throw new Error('Property not found');
     }
-    ['name', 'address', 'city', 'type', 'floors', 'ownerName', 'ownerPhone', 'notes', 'status'].forEach((field) => {
+    ['name', 'address', 'city', 'type', 'floors', 'ownerName', 'ownerPhone', 'description', 'amenities', 'imageUrl', 'notes', 'status'].forEach((field) => {
       if (req.body[field] !== undefined) property[field] = req.body[field];
     });
     await property.save();

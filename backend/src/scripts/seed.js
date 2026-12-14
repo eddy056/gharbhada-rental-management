@@ -278,7 +278,7 @@ async function run() {
   await Room.updateOne({ _id: rooms[9]._id }, { status: 'maintenance' });
 
   console.log('Generating Bikram Sambat rent bills…');
-  for (let offset = -26; offset <= 0; offset++) {
+  for (let offset = -26; offset <= -1; offset++) {
     const period = shiftPeriod(currentPeriod(), offset);
     await generateMonthlyRent(period, settings);
   }
@@ -292,9 +292,9 @@ async function run() {
     const ledgers = await RentLedger.find({ tenant: tenant._id }).sort({ period: 1 });
     const allocations = [];
     for (const ledger of ledgers) {
-      const isCurrent = ledger.period === current;
+      const isLatest = ledger.period === shiftPeriod(current, -1);
       let take = 0;
-      if (!isCurrent) take = Number(ledger.totalDue);
+      if (!isLatest) take = Number(ledger.totalDue);
       else if (ti < 5) take = Number(ledger.totalDue);
       else if (ti === 5) take = Math.round(Number(ledger.totalDue) * 0.4);
       if (take <= 0) continue;

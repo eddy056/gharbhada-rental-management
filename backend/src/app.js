@@ -16,6 +16,9 @@ import rentHistoryRoutes from './routes/rentHistory.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
 import ratesRoutes from './routes/rates.routes.js';
 import cronRoutes from './routes/cron.routes.js';
+import partnerRoutes from './routes/partner.routes.js';
+import partnerPayoutRoutes from './routes/partnerPayout.routes.js';
+import publicRoutes from './routes/public.routes.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import { adToBsObject } from '../../shared/bsDateEngine.js';
 
@@ -106,6 +109,9 @@ app.use('/api/rent-history', rentHistoryRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/rates', ratesRoutes);
 app.use('/api/cron', cronRoutes);
+app.use('/api/partners', partnerRoutes);
+app.use('/api/partner-payouts', partnerPayoutRoutes);
+app.use('/api/public', publicRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

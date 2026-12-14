@@ -12,6 +12,7 @@ import { currentPeriod, periodLabel, shiftPeriod, todayUtc } from '../utils/bsHe
 import {
   daysOverdue,
   incrementSchedule,
+  lastCompletedPeriod,
   previewMonthlyRent,
   statusFor,
   sweepOverdue,
@@ -25,7 +26,8 @@ router.get(
   asyncHandler(async (req, res) => {
     await sweepOverdue();
     const settings = await Settings.getSingleton();
-    const period = String(req.query.period || currentPeriod());
+    // Default view is the last fully ended BS month — the running month is never billed.
+    const period = String(req.query.period || lastCompletedPeriod());
     const today = todayUtc();
 
     const [properties, rooms, tenants, selectedProperty, selectedRoom, selectedTenant] = await Promise.all([

@@ -12,10 +12,10 @@ export default function NotFound() {
         </span>
         <h1 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">Page not found</h1>
         <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-          That page does not exist or was moved. Let’s get you back to the dashboard.
+          That page does not exist or was moved. Let’s get you back home.
         </p>
         <Link to="/" className="mt-5 inline-flex">
-          <Button icon={Home}>Back to dashboard</Button>
+          <Button icon={Home}>Back to home</Button>
         </Link>
       </Card>
     </div>

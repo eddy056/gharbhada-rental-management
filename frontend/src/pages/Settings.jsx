@@ -166,7 +166,7 @@ export default function Settings() {
       {tab === 'general' ? (
         <div className="grid gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2">
-            <CardHeader title="Organisation profile" subtitle="Printed on every rent receipt" icon={Building2} />
+            <CardHeader title="Organisation profile" subtitle="Printed on receipts and shown on the public home page" icon={Building2} />
             <div className="grid gap-4 px-5 pb-5 pt-3 sm:grid-cols-2">
               <Field label="Organisation name" htmlFor="org-name" className="sm:col-span-2">
                 <Input id="org-name" value={settings.orgName} onChange={set('orgName')} disabled={!isAdmin} />
@@ -177,8 +177,20 @@ export default function Settings() {
               <Field label="Currency" htmlFor="org-currency">
                 <Input id="org-currency" value={settings.currency} onChange={set('currency')} disabled={!isAdmin} />
               </Field>
+              <Field label="Email" htmlFor="org-email">
+                <Input id="org-email" type="email" value={settings.orgEmail || ''} onChange={set('orgEmail')} disabled={!isAdmin} placeholder="owner@example.com" />
+              </Field>
+              <Field label="WhatsApp number" htmlFor="org-whatsapp">
+                <Input id="org-whatsapp" value={settings.whatsappNumber || ''} onChange={set('whatsappNumber')} disabled={!isAdmin} placeholder="+97798XXXXXXXX" />
+              </Field>
+              <Field label="Viber number" htmlFor="org-viber">
+                <Input id="org-viber" value={settings.viberNumber || ''} onChange={set('viberNumber')} disabled={!isAdmin} placeholder="+97798XXXXXXXX" />
+              </Field>
               <Field label="Address" htmlFor="org-address" className="sm:col-span-2">
                 <Input id="org-address" value={settings.orgAddress} onChange={set('orgAddress')} disabled={!isAdmin} />
+              </Field>
+              <Field label="Public tagline" htmlFor="org-tagline" className="sm:col-span-2" hint="Shown under the brand name on the public home page.">
+                <Input id="org-tagline" value={settings.siteTagline || ''} onChange={set('siteTagline')} disabled={!isAdmin} />
               </Field>
             </div>
           </Card>

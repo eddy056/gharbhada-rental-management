@@ -8,6 +8,8 @@ import { writeAutomationLog } from '../services/logService.js';
 import {
   daysOverdue,
   generateMonthlyRent,
+  isBillablePeriod,
+  lastCompletedPeriod,
   previewMonthlyRent,
   statusFor,
   sweepOverdue,
@@ -35,7 +37,7 @@ function decorate(ledger, today = todayUtc()) {
 router.get(
   '/',
   asyncHandler(async (req, res) => {
-    const period = String(req.query.period || currentPeriod());
+    const period = String(req.query.period || lastCompletedPeriod());
     if (!parsePeriod(period)) {
       res.status(400);
       throw new Error('Invalid BS month, expected YYYY-MM');
@@ -78,6 +80,7 @@ router.get(
       prevPeriod: shiftPeriod(period, -1),
       nextPeriod: shiftPeriod(period, 1),
       currentPeriod: currentPeriod(),
+      billableThrough: lastCompletedPeriod(),
       totals,
       counts,
       total: rows.length,
@@ -89,10 +92,14 @@ router.get(
 router.get(
   '/preview',
   asyncHandler(async (req, res) => {
-    const period = String(req.query.period || currentPeriod());
+    const period = String(req.query.period || lastCompletedPeriod());
     if (!parsePeriod(period)) {
       res.status(400);
       throw new Error('Invalid BS month, expected YYYY-MM');
+    }
+    if (!isBillablePeriod(period)) {
+      res.status(400);
+      throw new Error('The current BS month is still running. Bill it only after the month ends.');
     }
     const preview = await previewMonthlyRent(period);
     res.json(preview);
@@ -102,10 +109,14 @@ router.get(
 router.post(
   '/generate',
   asyncHandler(async (req, res) => {
-    const period = String(req.body.period || currentPeriod());
+    const period = String(req.body.period || lastCompletedPeriod());
     if (!parsePeriod(period)) {
       res.status(400);
       throw new Error('Invalid BS month, expected YYYY-MM');
+    }
+    if (!isBillablePeriod(period)) {
+      res.status(400);
+      throw new Error('The current BS month is still running. Bill it only after the month ends.');
     }
     const settings = await Settings.getSingleton();
     try {
