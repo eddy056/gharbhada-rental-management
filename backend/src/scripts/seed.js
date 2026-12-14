@@ -92,8 +92,12 @@ async function run() {
 
     await Settings.create({
       orgName: process.env.ORG_NAME || 'GharBhada Rental',
-      orgPhone: process.env.ORG_PHONE || '',
-      orgAddress: process.env.ORG_ADDRESS || 'Nepal',
+      orgPhone: process.env.ORG_PHONE || '+977 9819775537',
+      orgEmail: process.env.ORG_EMAIL || 'eddytiano@gmail.com',
+      whatsappNumber: process.env.ORG_WHATSAPP || '+977 9819775537',
+      viberNumber: process.env.ORG_VIBER || '+977 9819775537',
+      siteTagline: 'Comfortable rental homes in Ratnanagar, Chitwan.',
+      orgAddress: process.env.ORG_ADDRESS || 'Ratnanagar Tandi-02, Chitwan',
       currency: 'NPR',
       defaultWaterCharge: 200,
       waterEnabledByDefault: true,
@@ -127,8 +131,12 @@ async function run() {
 
   const settings = await Settings.create({
     orgName: 'GharBhada Rental',
-    orgPhone: '01-4455667',
-    orgAddress: 'Lakeside, Pokhara, Nepal',
+    orgPhone: '+977 9819775537',
+    orgEmail: 'eddytiano@gmail.com',
+    whatsappNumber: '+977 9819775537',
+    viberNumber: '+977 9819775537',
+    siteTagline: 'Comfortable rental homes in Ratnanagar, Chitwan.',
+    orgAddress: 'Ratnanagar Tandi-02, Chitwan',
     currency: 'NPR',
     defaultWaterCharge: 200,
     waterEnabledByDefault: true,

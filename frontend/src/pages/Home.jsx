@@ -28,6 +28,17 @@ const TYPE_LABELS = {
   land: 'Land',
 };
 
+// Shown until the API returns the saved owner profile.
+const OWNER_FALLBACK = {
+  name: 'GharBhada Rental',
+  phone: '+977 9819775537',
+  whatsapp: '+977 9819775537',
+  viber: '+977 9819775537',
+  email: 'eddytiano@gmail.com',
+  address: 'Ratnanagar Tandi-02, Chitwan',
+  tagline: 'Comfortable rental homes in Ratnanagar, Chitwan.',
+};
+
 const FALLBACK_AMENITIES = {
   apartment: ['Water supply', 'Parking', 'Power backup'],
   house: ['Private entrance', 'Water supply', 'Parking'],
@@ -83,7 +94,13 @@ export default function Home() {
     };
   }, []);
 
-  const owner = site?.owner || {};
+  const owner = useMemo(() => {
+    const merged = { ...OWNER_FALLBACK };
+    Object.entries(site?.owner || {}).forEach(([key, value]) => {
+      if (value) merged[key] = value;
+    });
+    return merged;
+  }, [site]);
   const { rows: listings, demo } = useMemo(() => displayFallback(site?.properties || []), [site]);
 
   const whatsapp = digits(owner.whatsapp || owner.phone);
